@@ -112,6 +112,7 @@ impl InstallSystem {
         package_name: Option<&str>,
         progress_cb: Arc<dyn Fn(SendMassCallbackData) + Send + Sync>,
         watchface_id: Option<&str>,
+        app_version_code: Option<u32>,
     ) -> Result<InstallFuture> {
         if crate::device::canopus::package::is_canopus_archive(&file_data) {
             bail_site!("native .canopus packages require Canopus CPC2 staging, never MASS installation");
@@ -138,6 +139,29 @@ impl InstallSystem {
             package_name,
             progress_cb,
             watchface_id,
+            None,
+        )
+    }
+
+    /// Install a third-party app using the versionCode read from its package manifest.
+    pub fn send_thirdparty_app_install_request_with_progress(
+        &mut self,
+        file_data: Vec<u8>,
+        package_name: &str,
+        version_code: u32,
+        progress_cb: Arc<dyn Fn(SendMassCallbackData) + Send + Sync>,
+    ) -> Result<InstallFuture> {
+        if version_code == 0 {
+            bail_site!("third-party app version_code must be greater than zero");
+        }
+        self.start_install(
+            MassDataType::ThirdPartyApp,
+            file_data,
+            None,
+            Some(package_name),
+            progress_cb,
+            None,
+            Some(version_code),
         )
     }
 
@@ -152,6 +176,7 @@ impl InstallSystem {
             Some(source),
             Some("a.b.c"),
             progress,
+            None,
             None,
         )
     }
@@ -170,6 +195,7 @@ impl InstallSystem {
             None,
             progress,
             Some(id),
+            None,
         )
     }
 
@@ -257,9 +283,11 @@ impl InstallSystem {
                 MassDataType::ThirdPartyApp => {
                     let pkg =
                         package_name.context("package_name is required for third-party app")?;
+                    let version_code = app_version_code.unwrap_or(114514);
+                    log::info!("[Install] third-party app {pkg} manifest version_code={version_code}");
                     build_thirdparty_app_install_request(
                         pkg,
-                        114514,
+                        version_code,
                         source.as_ref().map_or(file_data.len(), |s| s.len),
                     )
                 }
