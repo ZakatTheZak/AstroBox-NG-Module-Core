@@ -112,7 +112,6 @@ impl InstallSystem {
         package_name: Option<&str>,
         progress_cb: Arc<dyn Fn(SendMassCallbackData) + Send + Sync>,
         watchface_id: Option<&str>,
-        app_version_code: Option<u32>,
     ) -> Result<InstallFuture> {
         if crate::device::canopus::package::is_canopus_archive(&file_data) {
             bail_site!("native .canopus packages require Canopus CPC2 staging, never MASS installation");
@@ -207,6 +206,7 @@ impl InstallSystem {
         package_name: Option<&str>,
         progress_cb: Arc<dyn Fn(SendMassCallbackData) + Send + Sync>,
         watchface_id: Option<&str>,
+        app_version_code: Option<u32>,
     ) -> Result<InstallFuture> {
         let owner = self.owner_id.clone();
         let (prepare_tx, prepare_rx) = oneshot::channel::<Result<PrepareAck>>();
