@@ -13,6 +13,6 @@
 - Internal start_install now accepts an optional third-party app version code; existing watchface/quick-app source call paths pass None.
 - Re-fetched install.rs after the fix: blob SHA a9123fb56a383e65c9050fdb5a6b2936f55c124f. Static checks confirmed app_version_code is declared exactly once on private start_install (not on the public legacy method), all call sites match the signature, the explicit API rejects zero, and the supplied value reaches the Xiaomi InstallRequest.
 
-## Pending
-- Update Smart-Band-.rpk-Transfer submodule gitlink to the corrected Core commit.
+## Integration and verification
+- Smart-Band-.rpk-Transfer commit 96eac19810d6156c99da6df9080d9009a7dfe877 pins this Core fork at b840cb5fb30024bbf208ffd11ae70ecdd19709d7; the Android submodule gitlink was refetched and verified.
 - No Rust/Android build or device install test has been run. Do not start GitHub Actions automatically; workflow is manual-only.
