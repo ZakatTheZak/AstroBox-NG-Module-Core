@@ -1,0 +1,21 @@
+# GPT Memory — AstroBox-NG-Module-Core fork
+
+## Purpose
+- Personal fork used by ZakatTheZak/Smart-Band-.rpk-Transfer to add manifest-version-aware installation for Xiaomi third-party Quick Apps.
+- Upstream repository: AstralSightStudios/AstroBox-NG-Module-Core.
+- Keep upstream-compatible APIs where possible; do not alter unrelated Core behavior.
+
+## Changes
+- Commit 2938919b4fb41be89748e8c8fdf31aaa2b1a8e3f updates src/device/xiaomi/components/install.rs.
+- Added InstallSystem::send_thirdparty_app_install_request_with_progress(file_data, package_name, version_code, progress_cb).
+- The new API rejects version_code=0 and passes the supplied version_code into build_thirdparty_app_install_request, which places it in the Xiaomi InstallRequest protobuf.
+- Existing public install methods retain legacy behavior for compatibility; only the new explicit API is intended for the transfer app.
+- Internal start_install now accepts an optional third-party app version code; existing watchface/quick-app source call paths pass None.
+- Verified by refetching install.rs (blob SHA a01649a82d6a07cb5c4f529cb753aa7db6b0fdab) and inspecting commit diff. Static checks confirmed the new API, zero guard, propagation, and updated internal call sites.
+
+## Pending
+- Update Smart-Band-.rpk-Transfer submodule gitlink to this fork commit.
+- Update native JNI to accept manifest versionCode and call the new Core API.
+- Update Kotlin NativeBridge and MainActivity call to pass RpkPackage.versionCode.
+- Update Smart-Band-.rpk-Transfer gpt_memory.txt after each completed edit.
+- No Rust/Android build or device install test has been run. Do not start GitHub Actions automatically; workflow is manual-only.
